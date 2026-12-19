@@ -80,7 +80,15 @@ export class CameraRig {
       if (!this.moved && this.pointers.size === 0 && performance.now() - p.t < 450) {
         const now = performance.now();
         if (now - this.lastTap < 320) { this.goHome(); this.lastTap = 0; }
-        else { this.lastTap = now; this.emit('tap', e.clientX, e.clientY, e); }
+        else {
+          this.lastTap = now;
+          // «призрачный клик»: после касания браузер шлёт click в ту же точку. Если там уже
+          // открылось меню или панель, он нажал бы её кнопку — гасим этот один click
+          const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); removeEventListener('click', swallow, true); };
+          addEventListener('click', swallow, true);
+          setTimeout(() => removeEventListener('click', swallow, true), 450);
+          this.emit('tap', e.clientX, e.clientY, e);
+        }
       }
       if (this.pointers.size < 2) this.pinch = null;
     };

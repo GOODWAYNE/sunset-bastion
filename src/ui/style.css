@@ -11,7 +11,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1a120b; col
 #app { position: fixed; inset: 0; }
 #app canvas { display: block; width: 100%; height: 100%; }
 #ui { position: fixed; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
-#ui > * { pointer-events: auto; }
+:where(#ui) > * { pointer-events: auto; } /* :where — нулевая специфичность, чтобы прозрачные слои (вспышка, баннеры) могли пропускать клики */
 
 #loading {
   position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;

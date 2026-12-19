@@ -198,7 +198,11 @@ export class Interaction {
     const center = document.createElement('div');
     center.className = 'radial-center';
     center.textContent = '✕';
-    center.onclick = () => this.closeRadial();
+    // защита от «призрачного клика»: на телефоне после касания браузер шлёт click в ту же точку,
+    // а там уже появилось меню — первые 0.4 с нажатия в меню игнорируем
+    const openedAt = performance.now();
+    const fresh = () => performance.now() - openedAt < 400;
+    center.onclick = (ev) => { ev.stopPropagation(); if (!fresh()) this.closeRadial(); };
     this.radial.appendChild(center);
     items.forEach((it, k) => {
       const a = -Math.PI / 2 + (k / n) * Math.PI * 2;
@@ -210,6 +214,7 @@ export class Interaction {
       b.style.setProperty('--y', `${Math.sin(a) * R}px`);
       b.onclick = (ev) => {
         ev.stopPropagation();
+        if (fresh()) return;
         if (game.coins < it.cost) { game.emit('toast', t('toast.noCoins')); game.audio?.play('error'); return; }
         this.mode = { kind, key: it.key };
         const ok = this._placeCurrent(cell.i);

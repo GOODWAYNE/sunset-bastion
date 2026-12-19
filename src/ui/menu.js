@@ -34,7 +34,7 @@ export class Menu {
     this.applySettings();
 
     this.el = document.createElement('div');
-    this.el.className = 'overlay menu';
+    this.el.className = 'overlay menu hidden';
     root.appendChild(this.el);
     this.modal = document.createElement('div');
     this.modal.className = 'overlay modal hidden';
@@ -134,7 +134,9 @@ export class Menu {
   startGame(fromSave) {
     const g = this.game;
     this.startedAt = performance.now();
-    gsap.to(this.el, { opacity: 0, duration: 0.5, onComplete: () => { this.el.classList.add('hidden'); this.el.style.opacity = ''; } });
+    // во время исчезновения меню не должно перехватывать касания по карте
+    this.el.style.pointerEvents = 'none';
+    gsap.to(this.el, { opacity: 0, duration: 0.5, onComplete: () => { this.el.classList.add('hidden'); this.el.style.opacity = ''; this.el.style.pointerEvents = ''; } });
     document.body.classList.remove('in-menu');
     requestAnimationFrame(() => g.shop?.fit?.());
     g.newGame();
