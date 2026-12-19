@@ -212,3 +212,13 @@ body.in-menu .hud, body.in-menu .shop, body.in-menu .panel, body.in-menu .radial
 /* длинные слова не ломают карточки и кнопки */
 .card-name, .panel-head b, .cu-text b, .btn, .stat span, .go-stats span { overflow-wrap: break-word; }
 .card-name { overflow-wrap: normal; word-break: keep-all; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow: hidden; }
+
+/* ===== Режим цели ===== */
+.target-row { display: flex; flex-direction: column; gap: 5px; margin: 8px 0 2px; }
+.target-label { font-size: 15px; }
+.target-label b { color: var(--wood-d); }
+.target-seg { display: flex; border: 2px solid var(--wood); border-radius: 8px; overflow: hidden; }
+.target-btn { flex: 1; font-size: 20px; padding: 5px 0; border: 0; background: #ead7ab; cursor: pointer; line-height: 1.1; }
+.target-btn + .target-btn { border-left: 1px solid var(--wood-l); }
+.target-btn.on { background: linear-gradient(#f7d77a, #d9a23c); box-shadow: inset 0 0 0 2px #fff6c8; }
+.target-btn:hover { filter: brightness(1.08); }

@@ -116,5 +116,15 @@ export default {
   'over.again': 'Play again',
   'over.menu': 'Main menu',
 
+  'target.label': 'Target',
+  'target.castle': 'Closest to castle', 'target.castleDesc': 'whoever got closest to the castle',
+  'target.first': 'First on the road', 'target.firstDesc': 'farthest back on the path — just entered range',
+  'target.strong': 'Strongest', 'target.strongDesc': 'most health',
+  'target.weak': 'Weakest', 'target.weakDesc': 'least health — finish them off',
+  'target.near': 'Closest to unit', 'target.nearDesc': 'whoever is nearest to this hero',
+  'key.hint': 'Key {k}',
+  'set.bells': 'Bell volume',
+  'set.bellsOn': 'Bell sound',
+  'set.on': 'On', 'set.off': 'Off',
   'plural.wave': ['wave', 'waves'],
 };

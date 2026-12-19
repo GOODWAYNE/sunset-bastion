@@ -32,7 +32,7 @@ export class Saves {
       v: VERSION, time: Date.now(),
       wave: g.waves.wave, coins: g.coins, baseHp: g.baseHp, baseMaxHp: g.baseMaxHp,
       castle: { walls: c.walls, arrows: c.arrows, moat: c.moatOn },
-      units: g.units.list.map((u) => ({ t: u.type, c: u.cell, l: u.level, i: u.invested, r: +u.top.rotation.y.toFixed(3) })),
+      units: g.units.list.map((u) => ({ t: u.type, c: u.cell, l: u.level, i: u.invested, r: +u.top.rotation.y.toFixed(3), m: u.targetMode })),
       obstacles: g.obstacles.list.map((o) => ({ t: o.type, c: o.cell, hp: Math.round(o.hp), i: o.invested })),
       stats: g.stats,
     };
@@ -55,7 +55,7 @@ export class Saves {
     g.baseHp = d.baseHp;
     for (const u of d.units) {
       const unit = g.units.place(u.t, u.c, { free: true, level: u.l, silent: true });
-      if (unit) { unit.invested = u.i; unit.top.rotation.y = u.r; unit.maxHp = Math.round(unit.def.hp * (1 + (u.l - 1) * 0.25)); unit.hp = unit.maxHp; }
+      if (unit) { unit.invested = u.i; unit.top.rotation.y = u.r; unit.maxHp = Math.round(unit.def.hp * (1 + (u.l - 1) * 0.25)); unit.hp = unit.maxHp; if (u.m) unit.targetMode = u.m; }
     }
     for (const o of d.obstacles) {
       const ob = g.obstacles.place(o.t, o.c, { free: true, hp: o.hp, silent: true });

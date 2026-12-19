@@ -2,6 +2,7 @@
 import gsap from 'gsap';
 import { t } from '../i18n/index.js';
 import { UNITS } from '../config/balance.js';
+import { TARGET_MODES, TARGET_ICONS, TARGETABLE } from '../units/units.js';
 
 const v = (a, l) => (Array.isArray(a) ? a[l - 1] : a);
 const fmt = (x) => +(+x).toFixed(2);
@@ -49,6 +50,10 @@ export class UnitPanel {
     if (d.burnDps) row(t('panel.burn'), 'burnDps');
     if (d.buffDamage) rows.push(`<div class="stat"><span>${t('panel.buff')}</span><b>+${Math.round(v(d.buffDamage, L) * 100)}%</b>${L < 5 ? `<em>→ +${Math.round(v(d.buffDamage, N) * 100)}%</em>` : ''}</div>`);
     const buff = o.buffDmg > 0 ? `<div class="buff-note">${t('panel.buffed', { n: Math.round(o.buffDmg * 100) })}</div>` : '';
+    const targeting = TARGETABLE.has(o.type) ? `
+      <div class="target-row"><span class="target-label" title="${t('key.hint', { k: 'Q' })}">${t('target.label')}: <b>${TARGET_ICONS[o.targetMode]} ${t('target.' + o.targetMode)}</b></span>
+        <div class="target-seg">${TARGET_MODES.map((m) => `<button class="target-btn ${m === o.targetMode ? 'on' : ''}" data-m="${m}" title="${t('target.' + m)} — ${t('target.' + m + 'Desc')} (Q)">${TARGET_ICONS[m]}</button>`).join('')}</div>
+      </div>` : '';
     const cost = o.upgradeCost;
     const stars = '★'.repeat(L) + '☆'.repeat(5 - L);
     this.el.innerHTML = `
@@ -57,15 +62,17 @@ export class UnitPanel {
       <div class="stats">${rows.join('')}</div>
       <div class="hp-mini"><div style="width:${(o.hp / o.maxHp) * 100}%"></div></div>
       ${buff}
+      ${targeting}
       <div class="panel-actions">
         ${cost != null
-          ? `<button class="btn btn-up" ${game.coins < cost ? 'disabled' : ''}>${t('panel.upgrade')} <span class="coin-ico"></span>${cost}</button>`
+          ? `<button class="btn btn-up" title="${t('key.hint', { k: 'U' })}" ${game.coins < cost ? 'disabled' : ''}>${t('panel.upgrade')} <span class="coin-ico"></span>${cost}</button>`
           : `<div class="max-note">${t('panel.maxLevel')}</div>`}
-        <button class="btn btn-sell">${t('panel.sell')} <span class="coin-ico"></span>${o.refund}</button>
+        <button class="btn btn-sell" title="${t('key.hint', { k: 'X' })}">${t('panel.sell')} <span class="coin-ico"></span>${o.refund}</button>
       </div>`;
     this.el.querySelector('.panel-close').onclick = () => game.interaction.select(null);
     const up = this.el.querySelector('.btn-up');
     if (up) up.onclick = () => { if (game.units.upgrade(o)) { game.units.showRange(o); this.render(); } };
     this.el.querySelector('.btn-sell').onclick = () => { game.units.sell(o); game.interaction.select(null); };
+    this.el.querySelectorAll('.target-btn').forEach((b) => { b.onclick = () => game.units.setTargetMode(o, b.dataset.m); });
   }
 }

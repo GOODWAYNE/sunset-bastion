@@ -124,5 +124,16 @@ export default {
   'over.again': 'Ещё раз',
   'over.menu': 'Главное меню',
 
+  // прицеливание и клавиши
+  'target.label': 'Цель',
+  'target.castle': 'Ближайший к замку', 'target.castleDesc': 'кто ближе всех подошёл к замку',
+  'target.first': 'Первый на дороге', 'target.firstDesc': 'самый дальний по пути — только вошёл в зону',
+  'target.strong': 'Самый сильный', 'target.strongDesc': 'больше всего здоровья',
+  'target.weak': 'Самый слабый', 'target.weakDesc': 'меньше всего здоровья — добивать',
+  'target.near': 'Ближайший к юниту', 'target.nearDesc': 'кто ближе всех к этому герою',
+  'key.hint': 'Клавиша {k}',
+  'set.bells': 'Громкость колоколов',
+  'set.bellsOn': 'Звук колоколов',
+  'set.on': 'Вкл', 'set.off': 'Выкл',
   'plural.wave': ['волна', 'волны', 'волн'],
 };

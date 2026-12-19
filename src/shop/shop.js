@@ -63,6 +63,10 @@ export class Shop {
       <div class="card-stats">${item.stats ?? ''}</div>
       <div class="card-cost"><span class="coin-ico"></span>${item.cost}</div>`;
     el.title = item.desc ?? '';
+    if (item.kind === 'unit') {
+      const n = this.cards.filter((c) => c.kind === 'unit').length; // порядковый номер → клавиша 1..9, 0
+      if (n < 10) el.title += ` · ${t('key.hint', { k: (n + 1) % 10 })}`;
+    }
     el.onclick = (ev) => {
       ev.stopPropagation();
       if (el.classList.contains('locked')) { this.game.emit('toast', t('toast.noCoins')); this.game.audio?.play('error'); return; }

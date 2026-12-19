@@ -2,7 +2,8 @@
 export class Audio {
   constructor() {
     this.ctx = null;
-    this.vol = { master: 0.8, sfx: 0.8, music: 0.5 };
+    this.vol = { master: 0.8, sfx: 0.8, music: 0.5, bells: 0.5 };
+    this.bellsOn = true;
     this.last = {};
     this.voices = 0;
     this.night = 0;
@@ -23,6 +24,9 @@ export class Audio {
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -14; comp.ratio.value = 4;
       this.sfx.connect(this.master); this.musicBus.connect(this.master);
+      // колокола — отдельная шина со своей громкостью и выключателем
+      this.bellBus = ctx.createGain();
+      this.bellBus.connect(this.sfx);
       this.master.connect(comp).connect(ctx.destination);
       // общий «зал»: короткая реверберация
       this.reverb = ctx.createConvolver();
@@ -42,8 +46,10 @@ export class Audio {
     const t = this.ctx.currentTime;
     this.master.gain.setTargetAtTime(this.vol.master, t, 0.05);
     this.sfx.gain.setTargetAtTime(this.vol.sfx, t, 0.05);
+    this.bellBus.gain.setTargetAtTime(this.bellsOn ? this.vol.bells : 0, t, 0.05);
     this.musicBus.gain.setTargetAtTime(this.vol.music * 0.55, t, 0.3);
   }
+  setBellsOn(on) { this.bellsOn = on; this.applyVolume(); }
   setNight(n) { this.night = n; }
   duck(on) { if (this.ctx) this.musicBus.gain.setTargetAtTime(on ? this.vol.music * 0.2 : this.vol.music * 0.55, this.ctx.currentTime, 0.2); }
 
@@ -94,6 +100,7 @@ export class Audio {
   /** Проиграть звук по имени. Частые звуки ограничены по частоте. */
   play(name, vol = 1) {
     if (!this.ctx || this.ctx.state !== 'running' || this.vol.sfx <= 0) return;
+    if (name === 'bell' && (!this.bellsOn || this.vol.bells <= 0)) return;
     const now = this.ctx.currentTime;
     const minGap = GAPS[name] ?? 0.03;
     if (now - (this.last[name] ?? -1) < minGap) return;
@@ -156,7 +163,7 @@ export class Audio {
   }
 }
 
-const GAPS = { bow: 0.05, hit: 0.04, armor: 0.06, coin: 0.04, coinDrop: 0.05, magic: 0.08, thud: 0.06, death: 0.05, block: 0.06, woodHit: 0.08, stoneHit: 0.08, baseHit: 0.1, sword: 0.05, swing: 0.05 };
+const GAPS = { bell: 7, bow: 0.05, hit: 0.04, armor: 0.06, coin: 0.04, coinDrop: 0.05, magic: 0.08, thud: 0.06, death: 0.05, block: 0.06, woodHit: 0.08, stoneHit: 0.08, baseHit: 0.1, sword: 0.05, swing: 0.05 };
 
 // Каждый звук — маленький синтезатор. j() слегка случайно меняет высоту.
 const SFX = {
@@ -175,7 +182,8 @@ const SFX = {
   boom: (A, v, j) => { A.noise({ dur: 0.7, vol: 0.4 * v, filter: 'lowpass', f: j(600), f2: 60, rev: 0.3 }); A.tone({ type: 'sine', f: 70, f2: 30, dur: 0.5, vol: 0.35 * v }); },
   horn: (A, v) => { A.tone({ type: 'sawtooth', f: 196, dur: 0.5, a: 0.06, vol: 0.06 * v, rev: 0.4 }); A.tone({ type: 'sawtooth', f: 294, dur: 0.4, a: 0.06, vol: 0.05 * v, t: 0.35, rev: 0.4 }); },
   thud: (A, v, j) => { A.tone({ type: 'sine', f: j(120), f2: 50, dur: 0.15, vol: 0.25 * v }); A.noise({ dur: 0.08, vol: 0.12 * v, filter: 'lowpass', f: 800 }); },
-  bell: (A, v) => { for (const [m, g] of [[1, 0.12], [2.76, 0.05], [5.4, 0.025], [0.5, 0.06]]) A.tone({ type: 'sine', f: 330 * m, dur: 2.2, a: 0.003, vol: g * v, rev: 0.7 }); },
+  // колокол: тихий и мягкий (медленная атака, мало верхних призвуков), не чаще раза в 7 с
+  bell: (A, v) => { for (const [m, g] of [[1, 0.045], [2.0, 0.012], [0.5, 0.025]]) A.tone({ type: 'sine', f: 294 * m, dur: 1.8, a: 0.04, vol: g * v, bus: A.bellBus }); },
   build: (A, v, j) => { A.tone({ type: 'sine', f: j(110), f2: 55, dur: 0.2, vol: 0.3 * v }); A.noise({ dur: 0.3, vol: 0.15 * v, filter: 'lowpass', f: 1200, f2: 300 }); },
   upgrade: (A, v) => { [523, 659, 784, 1047].forEach((f, i) => A.tone({ type: 'triangle', f, dur: 0.35, vol: 0.08 * v, t: i * 0.07, rev: 0.5 })); },
   sell: (A, v) => { [784, 659, 523].forEach((f, i) => A.tone({ type: 'triangle', f, dur: 0.15, vol: 0.07 * v, t: i * 0.05 })); },

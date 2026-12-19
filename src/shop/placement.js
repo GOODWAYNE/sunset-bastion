@@ -47,6 +47,7 @@ export class Interaction {
     game.rig.on('tap', (x, y) => this.onTap(x, y));
     game.rig.on('hover', (x, y) => this.onHover(x, y));
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { this.setMode(null); this.select(null); this.closeRadial(); } });
+    window.addEventListener('keydown', (e) => this.onHotkey(e));
   }
 
   cellAt(clientX, clientY) {
@@ -130,6 +131,35 @@ export class Interaction {
     }
   }
 
+  // ---------- горячие клавиши (ПК) ----------
+  // 1–9, 0 — герой из магазина (затем клик по клетке), Q — режим цели, U — улучшить, X — продать.
+  // Берём e.code (физическая клавиша), чтобы работало и в русской раскладке.
+  onHotkey(e) {
+    const game = this.game;
+    if (game.state !== 'playing' || game.paused || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target?.closest?.('input, textarea, select')) return;
+    const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+    if (m) {
+      const idx = m[1] === '0' ? 9 : +m[1] - 1;
+      const card = game.shop?.cards.filter((c) => c.kind === 'unit')[idx];
+      if (card) { e.preventDefault(); this.closeRadial(); this.select(null); card.el.click(); }
+      return;
+    }
+    const sel = this.selected;
+    if (!sel) return;
+    const panel = game.unitPanel?.el;
+    if (e.code === 'KeyQ' && sel.def && game.units.setTargetMode(sel)) {
+      e.preventDefault();
+      game.emit('toast', `${t('target.label')}: ${t('target.' + sel.targetMode)}`);
+    } else if (e.code === 'KeyU') {
+      const b = panel?.querySelector('.btn-up');
+      if (b && !b.disabled) { e.preventDefault(); b.click(); } else if (b) game.audio?.play('error');
+    } else if (e.code === 'KeyX') {
+      const b = panel?.querySelector('.btn-sell');
+      if (b) { e.preventDefault(); b.click(); }
+    }
+  }
+
   // ---------- тапы ----------
   onTap(x, y) {
     const game = this.game;
@@ -209,7 +239,7 @@ export class Interaction {
       const b = document.createElement('button');
       b.className = 'radial-item' + (game.coins < it.cost ? ' locked' : '');
       b.innerHTML = `${it.img ? `<img src="${it.img}" alt="">` : `<span class="radial-icon">${it.icon}</span>`}<span class="radial-cost">${it.cost}</span>`;
-      b.title = it.name;
+      b.title = it.name + (kind === 'unit' && k < 10 ? ` · ${t('key.hint', { k: (k + 1) % 10 })}` : '');
       b.style.setProperty('--x', `${Math.cos(a) * R}px`);
       b.style.setProperty('--y', `${Math.sin(a) * R}px`);
       b.onclick = (ev) => {

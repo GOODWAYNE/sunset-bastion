@@ -9,7 +9,7 @@ const load = (k, def) => { try { return { ...def, ...JSON.parse(localStorage.get
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* приватный режим */ } };
 
 export const Settings = {
-  get(isMobile) { return load(SETTINGS_KEY, { quality: isMobile ? 'medium' : 'high', master: 0.8, sfx: 0.8, music: 0.5 }); },
+  get(isMobile) { return load(SETTINGS_KEY, { quality: isMobile ? 'medium' : 'high', master: 0.8, sfx: 0.8, music: 0.5, bells: 0.5, bellsOn: true }); },
   set(v) { save(SETTINGS_KEY, v); },
 };
 export const Records = {
@@ -74,7 +74,8 @@ export class Menu {
   applySettings() {
     const s = this.settings, g = this.game;
     if (g.quality !== s.quality) g.setQuality(s.quality);
-    for (const k of ['master', 'sfx', 'music']) g.audio.setVolume(k, s[k]);
+    for (const k of ['master', 'sfx', 'music', 'bells']) g.audio.setVolume(k, s[k]);
+    g.audio.setBellsOn(s.bellsOn !== false);
   }
 
   // ---------- главное меню ----------
@@ -181,8 +182,9 @@ export class Menu {
       <div class="set-row"><span>${t('menu.language')}</span>${langSwitch()}</div>
       ${g.state === 'playing' ? `<div class="set-hint">${t('set.langNote')}</div>` : ''}
       <div class="set-row"><span>${t('set.graphics')}</span><div class="seg">${QUALITIES.map((k) => `<button class="seg-btn ${s.quality === k ? 'on' : ''}" data-q="${k}">${t('q.' + k)}</button>`).join('')}</div></div>
-      ${['master', 'sfx', 'music'].map((k) => `<div class="set-row"><span>${t('set.' + k)}</span>
+      ${['master', 'sfx', 'music', 'bells'].map((k) => `<div class="set-row"><span>${t('set.' + k)}</span>
         <input type="range" min="0" max="1" step="0.05" value="${s[k]}" data-v="${k}"></div>`).join('')}
+      <div class="set-row"><span>${t('set.bellsOn')}</span><div class="seg">${[true, false].map((on) => `<button class="seg-btn ${(s.bellsOn !== false) === on ? 'on' : ''}" data-bells="${on}">${t(on ? 'set.on' : 'set.off')}</button>`).join('')}</div></div>
       <div class="set-hint">${g.backend} · ${g.isMobile ? t('set.phone') : t('set.pc')}</div>
       <div class="modal-buttons"><button class="btn btn-big" data-a="back">${t('set.done')}</button></div>`);
     this._bindLang(box);
@@ -194,9 +196,21 @@ export class Menu {
         g.audio.play('click');
       };
     });
+    box.querySelectorAll('[data-bells]').forEach((b) => {
+      b.onclick = () => {
+        s.bellsOn = b.dataset.bells === 'true'; Settings.set(s);
+        box.querySelectorAll('[data-bells]').forEach((x) => x.classList.toggle('on', x === b));
+        g.audio.setBellsOn(s.bellsOn);
+        g.audio.play('click');
+      };
+    });
     box.querySelectorAll('[data-v]').forEach((r) => {
       r.oninput = () => { s[r.dataset.v] = +r.value; g.audio.setVolume(r.dataset.v, +r.value); };
-      r.onchange = () => { Settings.set(s); g.audio.play('coin'); };
+      r.onchange = () => {
+        Settings.set(s);
+        if (r.dataset.v === 'bells') { g.audio.last.bell = -99; g.audio.play('bell'); } // послушать громкость колокола
+        else g.audio.play('coin');
+      };
     });
     box.querySelector('[data-a=back]').onclick = () => {
       g.audio.play('click');

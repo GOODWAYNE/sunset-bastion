@@ -30,6 +30,17 @@ switch it with the RU / EN buttons in the main menu or in Settings.
 
 **Controls:** drag to move the map, mouse wheel or pinch to zoom, double-tap to return to the castle, Esc to pause.
 
+**Keyboard (PC):** `1`–`9` and `0` pick a hero from the shop, then click a tile to place it.
+With a hero selected: `Q` changes its target mode, `U` upgrades, `X` sells.
+Hover any icon to see its key.
+
+**Target mode.** Every shooting hero has a “Target” switch in its panel:
+🏰 closest to the castle (default), 🚩 first on the road (just entered range),
+💪 strongest (most HP), 🪶 weakest, 🎯 closest to the hero.
+Each hero remembers its own choice. The Bell Tower does not shoot, so it has no switch.
+
+**Bells.** Settings have a separate “Bell volume” slider and an on/off switch for bell sounds.
+
 The game saves automatically after every wave you survive (“Continue” in the main menu).
 Your records are stored in the browser.
 
@@ -104,6 +115,17 @@ Third-party libraries and fonts are used under their own licenses — see
 
 **Управление:** перетаскивание — двигать карту, колесо или два пальца — масштаб,
 двойное касание — вернуться к замку, Esc — пауза.
+
+**Клавиатура (ПК):** `1`–`9` и `0` — выбрать героя в магазине, затем клик по клетке — поставить.
+Когда герой выбран: `Q` — сменить режим цели, `U` — улучшить, `X` — продать.
+Наведите мышь на иконку — увидите её клавишу.
+
+**Режим цели.** У каждого стреляющего героя в панели есть переключатель «Цель»:
+🏰 ближайший к замку (по умолчанию), 🚩 первый на дороге (только вошёл в зону),
+💪 самый сильный (больше всего HP), 🪶 самый слабый, 🎯 ближайший к герою.
+Каждый герой помнит свой выбор. Колокольня не стреляет, поэтому переключателя у неё нет.
+
+**Колокола.** В настройках есть отдельный ползунок «Громкость колоколов» и кнопка выключения звука колоколов.
 
 Игра сохраняется автоматически после каждой отбитой волны («Продолжить» в главном меню).
 Рекорды хранятся в браузере.

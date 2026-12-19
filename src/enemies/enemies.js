@@ -437,15 +437,27 @@ export class EnemyManager {
   }
 
   /** Цель для героя: ближайший к замку враг в радиусе */
-  findTarget(x, z, range, minRange = 0, filter = null) {
+  /**
+   * Выбор цели в радиусе. mode — режим прицеливания героя:
+   *  castle — ближайший к замку по пути (по умолчанию), first — самый дальний по пути (только вошёл в зону),
+   *  strong — больше всего HP, weak — меньше всего HP, near — ближайший к самому герою.
+   */
+  findTarget(x, z, range, minRange = 0, filter = null, mode = 'castle') {
     let best = null, bestScore = Infinity;
     const P = this.game.pathing;
     this.forEachNear(x, z, range, (e) => {
       if (filter && !filter(e)) return;
       if (minRange > 0 && Math.hypot(e.x - x, e.z - z) < minRange) return;
-      const [c, r] = worldToCell(e.x, e.z);
-      const d = r < 0 ? 999 + (-r) : (P.dist[r * COLS + c] ?? 999);
-      const score = Number.isFinite(d) ? d : 500;
+      let score;
+      if (mode === 'strong') score = -e.hp;
+      else if (mode === 'weak') score = e.hp;
+      else if (mode === 'near') score = (e.x - x) ** 2 + (e.z - z) ** 2;
+      else {
+        const [c, r] = worldToCell(e.x, e.z);
+        const d = r < 0 ? 999 + (-r) : (P.dist[r * COLS + c] ?? 999);
+        score = Number.isFinite(d) ? d : 500;
+        if (mode === 'first') score = -score;
+      }
       if (score < bestScore) { bestScore = score; best = e; }
     });
     return best;

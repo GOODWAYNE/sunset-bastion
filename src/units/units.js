@@ -6,6 +6,11 @@ import { unitModel, wagonCart } from './models.js';
 import { M } from '../core/materials.js';
 import { COLS, T, cellToWorld } from '../map/layout.js';
 
+// режимы прицеливания (у стреляющих героев)
+export const TARGET_MODES = ['castle', 'first', 'strong', 'weak', 'near'];
+export const TARGET_ICONS = { castle: '🏰', first: '🚩', strong: '💪', weak: '🪶', near: '🎯' };
+export const TARGETABLE = new Set(['archer', 'crossbow', 'spearman', 'fireMage', 'iceMage', 'catapult', 'ballista']);
+
 const lv = (arr, level) => (Array.isArray(arr) ? arr[level - 1] : arr);
 const _v = new THREE.Vector3();
 
@@ -247,6 +252,7 @@ class Unit {
     this.hp = this.def.hp; this.maxHp = this.def.hp;
     this.ko = 0;
     this.buffDmg = 0; this.buffRate = 0; this.buffT = 0;
+    this.targetMode = 'castle';
     this.removed = false;
     this.group = new THREE.Group();
     this.group.position.set(x, 0, z);
@@ -284,9 +290,9 @@ export class UnitManager {
     this.pillarGeo = pillarGeo;
     this.pillarMat = new THREE.MeshBasicNodeMaterial({ color: new THREE.Color(2.5, 2.0, 0.8), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 
-    this.waveGeo = new THREE.RingGeometry(0.85, 1, 48);
+    this.waveGeo = new THREE.RingGeometry(0.96, 1, 64); // тонкое кольцо
     this.waveGeo.rotateX(-Math.PI / 2);
-    this.waveMat = new THREE.MeshBasicNodeMaterial({ color: new THREE.Color(2.6, 1.9, 0.5), transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.waveMat = new THREE.MeshBasicNodeMaterial({ color: new THREE.Color(1.3, 1.0, 0.35), transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
   }
 
   at(cell) { return this.byCell.get(cell) ?? null; }
@@ -475,7 +481,7 @@ export class UnitManager {
         const t = u.target;
         if (u.retarget <= 0 || !t || t.dead || t.state === 'dying' || Math.hypot(t.x - u.x, t.z - u.z) > range + t.radius) {
           u.retarget = 0.2;
-          u.target = game.enemies.findTarget(u.x, u.z, range, u.def.minRange ?? 0);
+          u.target = game.enemies.findTarget(u.x, u.z, range, u.def.minRange ?? 0, null, u.targetMode);
         }
         if (u.target && !u.def.noTurn) {
           const want = Math.atan2(u.target.x - u.x, u.target.z - u.z);
@@ -505,6 +511,16 @@ export class UnitManager {
   }
 
   hideRange() { this.rangeRing.visible = false; }
+
+  /** Сменить режим прицеливания (mode не задан — следующий по кругу) */
+  setTargetMode(u, mode) {
+    if (!TARGETABLE.has(u.type)) return false;
+    u.targetMode = mode ?? TARGET_MODES[(TARGET_MODES.indexOf(u.targetMode) + 1) % TARGET_MODES.length];
+    u.retarget = 0;
+    this.game.audio?.play('click');
+    this.game.emit('unitChanged', u);
+    return true;
+  }
 
   clear() { for (const u of [...this.list]) this.remove(u); }
 }
